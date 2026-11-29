@@ -81,7 +81,7 @@ function FlowReport() {
             })
             .catch((err) => {
                 Log.error('PDF generation failed:', err);
-                setPdfError('Failed to generate PDF');
+                setPdfError(err instanceof Error ? `PDF 生成失败：${err.message}` : 'PDF 生成失败：未知错误');
                 setPdfPhase('error');
             });
     }, [dataReady, evidenceReady, download, silent, reportContent, data]);

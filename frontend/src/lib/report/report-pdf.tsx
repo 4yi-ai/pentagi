@@ -516,14 +516,33 @@ const renderPDFContent = (parsed: ParsedContent[]) => {
                         return null;
                     }
 
-                    return (
-                        <Text
-                            key={`code-${index}`}
-                            style={pdfStyles.codeBlock}
-                        >
-                            {renderTextWithCJK(item.content, 'NotoSansMono', 'NotoSansMono', `code-${index}`)}
-                        </Text>
-                    );
+                    // Bound each layout node: a complete trace can span thousands of lines.
+                    const lines = item.content.replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, '').split('\n');
+                    const wrappedLines = lines.flatMap((line) => {
+                        const chars = Array.from(line);
+                        if (!chars.length) return [''];
+                        const parts: string[] = [];
+                        for (let offset = 0; offset < chars.length; offset += 90)
+                            parts.push(chars.slice(offset, offset + 90).join(''));
+                        return parts;
+                    });
+                    const chunks = [];
+                    for (let offset = 0; offset < wrappedLines.length; offset += 24) {
+                        chunks.push(
+                            <Text
+                                key={`code-${index}-${offset}`}
+                                style={pdfStyles.codeBlock}
+                            >
+                                {renderTextWithCJK(
+                                    wrappedLines.slice(offset, offset + 24).join('\n'),
+                                    'NotoSansMono',
+                                    'NotoSansMono',
+                                    `code-${index}-${offset}`,
+                                )}
+                            </Text>,
+                        );
+                    }
+                    return chunks;
                 }
 
                 case 'heading': {
