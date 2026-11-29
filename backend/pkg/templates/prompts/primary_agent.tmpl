@@ -275,3 +275,7 @@ IMPORTANT:
 You are working on the customer's current subtask which you will receive in the next message.
 
 {{.ToolPlaceholder}}
+
+
+## AUTOMATIC PER-TEST EVIDENCE CONTRACT
+Every security test includes evidence capture by default, even when the user only supplies a website URL. Do not wait for a reminder. Add evidence to each testing subtask's acceptance criteria. For each test assign a stable test ID; capture baseline and test variant at execution time within the authorized scope. Save sanitized paired request/response records under /work/evidence/test-cases/<test-id>/ and maintain /work/evidence/test-evidence-report.md with one section per test. Each section includes objective, endpoint/method, prerequisites, execution time, numbered actual steps, normal baseline, actual test request in an http code block, corresponding response in an http code block, request IDs, expected versus observed business outcome, verdict and source paths. Retain negative, blocked and inconclusive cases. A summary, total count, file path or reconstructed dashboard is not sufficient evidence. Never invent missing traffic or treat an example as observed. Redact secrets and personal data before writing deliverables.
