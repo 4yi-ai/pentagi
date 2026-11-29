@@ -247,6 +247,27 @@ export const generateReportWithEvidence = async (
     } catch {
         report += '\n\n实际执行记录读取失败，本次导出缺少终端证据。\n';
     }
+    try {
+        const [{ client }, { MessageLogsDocument, MessageLogType }] = await Promise.all([
+            import('@/lib/apollo'),
+            import('@/graphql/types'),
+        ]);
+        const { data } = await client.query({
+            query: MessageLogsDocument,
+            variables: { flowId: flow.id },
+            fetchPolicy: 'network-only',
+        });
+        report +=
+            '\n\n# 按测试项的验证过程与请求响应（对话记录）\n\n保留对话中已有的验证说明、基线、异常请求和响应。对话描述不自动等同于原始抓包；示例或未验证内容仍按原标注，需与执行记录及证据文件交叉核验。\n';
+        for (const log of data?.messageLogs || []) {
+            if (![MessageLogType.Answer, MessageLogType.Report, MessageLogType.Done].includes(log.type)) continue;
+            const parts = [...new Set([log.message, log.result].filter((text) => text?.trim()))];
+            if (!parts.length) continue;
+            report += `\n## 来源消息 ${log.id} · 任务 ${log.taskId ?? '-'} / 子任务 ${log.subtaskId ?? '-'}\n\n${parts.map((text) => shiftMarkdownHeaders(redact(text), 2)).join('\n\n')}\n`;
+        }
+    } catch {
+        report += '\n\n逐项验证对话读取失败，本次导出不包含完整对话证据。\n';
+    }
     const paths = [...new Set(report.match(/\/work\/[a-zA-Z0-9_./-]+\.(?:md|json|txt|csv|log|har)\b/g) || [])];
     if (!paths.length) return report;
     report += '\n\n# 测试过程与证据附件\n\n以下为实际读取的证据文件；文件中的结论仍需结合请求、响应及业务结果核验。\n';
