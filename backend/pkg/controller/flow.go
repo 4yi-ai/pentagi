@@ -613,7 +613,7 @@ func (fw *flowWorker) PutInput(
 	}
 
 	if err := fw.PutResources(ctx, resources); err != nil {
-		fw.logger.WithError(err).Warn("failed to copy resources before user input")
+		return fmt.Errorf("failed to attach files: %w", err)
 	}
 
 	flin := flowInput{input: input, done: make(chan error, 1)}

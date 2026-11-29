@@ -259,7 +259,7 @@ export function FlowForm({
     const handleSubmit = async (values: FlowFormValues) => {
         await onSubmit(values);
         resetField('message');
-        resetField('resourceIds');
+        setValue('resourceIds', [], { shouldDirty: false, shouldValidate: true });
     };
 
     const handleAttachClick = () => {

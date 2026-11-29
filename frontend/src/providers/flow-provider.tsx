@@ -324,6 +324,7 @@ export function FlowProvider({ children }: FlowProviderProps) {
                     description,
                 });
                 Log.error('Error submitting message:', error);
+                throw error;
             }
         },
         [flowId, flowStatus, putUserInput],

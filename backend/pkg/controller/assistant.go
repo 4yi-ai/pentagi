@@ -561,7 +561,7 @@ func (aw *assistantWorker) PutInput(ctx context.Context, input string, useAgents
 
 	if aw.fw != nil {
 		if err := aw.fw.PutResources(ctx, resources); err != nil {
-			aw.logger.WithError(err).Warn("failed to copy resources before assistant input")
+			return fmt.Errorf("failed to attach files: %w", err)
 		}
 	}
 
