@@ -29,6 +29,9 @@ Font.register({
     fonts: [
         { fontStyle: 'normal', fontWeight: 'normal', src: '/fonts/NotoSansSC-Regular.otf' },
         { fontStyle: 'normal', fontWeight: 'bold', src: '/fonts/NotoSansSC-Bold.otf' },
+        // CJK has no italic face: resolve emphasis using the upright glyphs.
+        { fontStyle: 'italic', fontWeight: 'normal', src: '/fonts/NotoSansSC-Regular.otf' },
+        { fontStyle: 'italic', fontWeight: 'bold', src: '/fonts/NotoSansSC-Bold.otf' },
     ],
 });
 
@@ -430,6 +433,7 @@ const renderTextWithCJK = (
     return segments.map((seg, idx) => {
         const family = seg.isCJK ? 'NotoSansSC' : bold ? boldFamily : baseFamily;
         const style: Record<string, string> = { fontFamily: family };
+        if (seg.isCJK) style.fontStyle = 'normal';
 
         if (bold && !seg.isCJK) {
             style.fontWeight = 'bold';
